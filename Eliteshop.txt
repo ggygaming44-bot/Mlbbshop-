@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Premium Store - Weekly Pass Update</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pyidaungsu:wght@400;700&display=swap');
+        body { background-color: #ffffff; color: #1e293b; font-family: 'Pyidaungsu', sans-serif; min-height: 100vh; }
+        .page { display: none; animation: fadeIn 0.3s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        #profile-menu { position: fixed; top: 0; right: -100%; width: 300px; height: 100%; background: white; z-index: 2000; transition: 0.4s; box-shadow: -10px 0 30px rgba(0,0,0,0.1); }
+        #profile-menu.open { right: 0; }
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1500; display: none; backdrop-filter: blur(4px); }
+        .wheel-container { position: relative; width: 180px; height: 180px; margin: 15px auto; }
+        #wheel { width: 100%; height: 100%; border-radius: 50%; border: 4px solid #f1f5f9; transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1); background: conic-gradient(#3b82f6 0 60deg, #60a5fa 60deg 120deg, #2563eb 120deg 180deg, #3b82f6 180deg 240deg, #60a5fa 240deg 300deg, #2563eb 300deg 360deg); }
+        .wheel-pointer { position: absolute; top: -5px; left: 50%; transform: translateX(-50%); width: 15px; height: 15px; background: #ef4444; clip-path: polygon(50% 100%, 0 0, 100% 0); z-index: 10; }
+        .grid-card { border: 2px solid #f8fafc; border-radius: 20px; transition: 0.3s; cursor: pointer; background: #ffffff; position: relative; }
+        .grid-card.selected { border-color: #3b82f6; background: #eff6ff; }
+        .grid-card.hot::after { content: 'HOT'; position: absolute; top: 5px; right: -10px; background: #ef4444; color: white; font-size: 8px; font-weight: bold; padding: 2px 10px; transform: rotate(45deg); }
+        #alert-box { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 3000; width: 90%; max-width: 360px; display: none; border-radius: 16px; padding: 16px; text-align: center; font-weight: bold; color: white; background: #1e293b; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="pb-32">
+
+    <div id="alert-box"><p id="alert-text"></p></div>
+    <div id="overlay" class="overlay" onclick="toggleMenu()"></div>
+
+    <div id="profile-menu" class="p-6 flex flex-col">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-black italic text-blue-600">PROFILE</h2>
+            <button onclick="toggleMenu()"><i class="fas fa-times text-slate-400"></i></button>
+        </div>
+        <div class="bg-blue-50 p-5 rounded-[25px] mb-6 text-center">
+            <h3 id="menu-u-name" class="font-black text-slate-800">Guest</h3>
+            <p id="menu-u-id" class="text-[10px] text-blue-400 font-mono mb-4">ID: 000000</p>
+            <div class="bg-white p-3 rounded-xl shadow-sm">
+                <span id="menu-u-bal" class="font-black text-blue-600 text-lg">0</span> <span class="text-xs text-slate-400">Ks</span>
+            </div>
+        </div>
+        <div class="text-center border-t border-slate-50 pt-6">
+            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Lucky Spin</p>
+            <div class="wheel-container">
+                <div class="wheel-pointer"></div>
+                <div id="wheel"></div>
+            </div>
+            <p id="spin-status" class="text-[9px] text-red-400 font-bold mb-3 italic">ဝယ်ယူပြီးမှ လှည့်နိုင်မည်</p>
+            <button id="spin-btn" onclick="spinWheel()" disabled class="bg-slate-200 text-white w-full py-4 rounded-2xl font-black text-xs transition-all">SPIN NOW</button>
+        </div>
+        <a href="https://t.me/Advancekophyo" target="_blank" class="mt-auto w-full flex items-center justify-center gap-2 p-4 text-blue-600 font-black text-xs bg-blue-50 rounded-2xl border border-blue-100">
+            <i class="fab fa-telegram"></i> Contact: @Advancekophyo
+        </a>
+    </div>
+
+    <header class="p-6 flex justify-between items-center max-w-md mx-auto sticky top-0 bg-white z-40">
+        <h1 class="text-2xl font-black italic text-blue-600 tracking-tighter">ELITE<span class="text-slate-800">STORE</span></h1>
+        <div class="flex items-center gap-2">
+            <div class="bg-slate-900 px-3 py-1.5 rounded-xl font-black text-white text-xs">
+                <span id="nav-bal">0</span> Ks
+            </div>
+            <button onclick="toggleMenu()" class="w-10 h-10 bg-white border border-slate-100 rounded-xl flex items-center justify-center text-slate-600"><i class="fas fa-bars-staggered"></i></button>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-4">
+        <section id="setup" class="page active pt-12 text-center">
+            <div class="w-20 h-20 bg-blue-600 rounded-[30px] mx-auto flex items-center justify-center mb-8 text-white shadow-xl shadow-blue-100"><i class="fas fa-user-shield text-3xl"></i></div>
+            <h2 class="text-2xl font-black text-slate-800 mb-6 uppercase tracking-tight">Login Account</h2>
+            <input type="text" id="reg-name" placeholder="သင့်နာမည်ရိုက်ပါ" class="w-full bg-slate-50 border border-slate-100 p-5 rounded-2xl outline-none text-center font-bold mb-4">
+            <button onclick="initAccount()" class="w-full bg-blue-600 text-white py-5 rounded-2xl font-black uppercase shadow-lg transition">Enter Store</button>
+        </section>
+
+        <section id="home" class="page pt-4">
+            <div class="bg-slate-900 p-8 rounded-[40px] mb-8 text-white relative overflow-hidden shadow-2xl">
+                <p id="u-name" class="text-lg font-bold opacity-70 italic">Elite Member</p>
+                <h2 class="text-4xl font-black tracking-tighter my-2"><span id="u-bal">0</span> <span class="text-xs font-normal opacity-40 uppercase">Ks</span></h2>
+                <p id="u-id" class="text-[9px] font-mono opacity-30 tracking-[0.3em]">ID: --------</p>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div onclick="showPage('shop', 'mlbb')" class="grid-card p-6 text-center shadow-sm border-slate-100"><img src="https://img.icons8.com/color/96/mobile-legends.png" class="w-12 h-12 mx-auto mb-3"><p class="font-black text-[10px] uppercase text-slate-600">MLBB Diamonds</p></div>
+                <div onclick="showPage('shop', 'pubg')" class="grid-card p-6 text-center shadow-sm border-slate-100"><img src="https://img.icons8.com/color/96/pubg.png" class="w-12 h-12 mx-auto mb-3"><p class="font-black text-[10px] uppercase text-slate-600">PUBG UC</p></div>
+            </div>
+        </section>
+
+        <section id="topup" class="page pt-4">
+            <div class="bg-blue-600 p-6 rounded-[35px] text-white text-center mb-6 shadow-lg shadow-blue-100">
+                <i class="fab fa-telegram text-2xl mb-2"></i>
+                <h3 class="font-black italic">@Advancekophyo</h3>
+                <p class="text-[9px] opacity-80 mt-1 uppercase">Contact for Admin Key</p>
+            </div>
+            <div class="bg-white border border-slate-100 p-6 rounded-[35px] shadow-sm">
+                <div class="grid grid-cols-2 gap-3 mb-6">
+                    <button onclick="selectAmt(this, 10000)" class="amt-pill bg-slate-50 p-4 rounded-2xl font-black text-xs border-2 border-transparent">10,000 Ks</button>
+                    <button onclick="selectAmt(this, 50000)" class="amt-pill bg-slate-50 p-4 rounded-2xl font-black text-xs border-2 border-transparent">50,000 Ks</button>
+                    <button onclick="selectAmt(this, 100000)" class="amt-pill bg-slate-50 p-4 rounded-2xl font-black text-xs border-2 border-transparent">100,000 Ks</button>
+                    <button onclick="selectAmt(this, 500000)" class="amt-pill bg-slate-50 p-4 rounded-2xl font-black text-xs border-2 border-transparent">500,000 Ks</button>
+                </div>
+                <button onclick="requestKey()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black uppercase text-xs mb-4">Request Refill</button>
+                <a href="https://t.me/Advancekophyo" target="_blank" id="go-admin-btn" class="hidden w-full bg-green-500 text-white py-4 rounded-2xl font-black uppercase text-xs flex items-center justify-center gap-2 mb-8">
+                    <i class="fab fa-telegram"></i> Get Key from Admin
+                </a>
+                <div class="border-t border-slate-100 pt-6">
+                    <input type="text" id="topup-key" placeholder="••••••" class="w-full bg-slate-50 border p-4 rounded-2xl text-center font-mono text-xl text-blue-600 outline-none mb-4 shadow-inner">
+                    <button onclick="redeemKey()" class="w-full bg-slate-900 text-white py-4 rounded-2xl font-black uppercase text-xs shadow-xl active:scale-95 transition">Redeem Now</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="shop" class="page"><div id="shop-content"></div></section>
+        <section id="history" class="page pt-4"><div id="history-list" class="space-y-4"></div></section>
+    </main>
+
+    <nav class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-sm bg-white/90 backdrop-blur-xl border border-slate-100 flex justify-around items-center p-3 rounded-[35px] shadow-2xl z-50">
+        <button onclick="showPage('home')" id="btn-home" class="nav-link text-blue-600 flex flex-col items-center gap-1"><i class="fas fa-home text-lg"></i><span class="text-[9px] font-black uppercase">Home</span></button>
+        <button onclick="showPage('topup')" id="btn-topup" class="nav-link text-slate-300 flex flex-col items-center gap-1"><i class="fas fa-wallet text-lg"></i><span class="text-[9px] font-black uppercase">Refill</span></button>
+        <button onclick="showPage('history')" id="btn-history" class="nav-link text-slate-300 flex flex-col items-center gap-1"><i class="fas fa-history text-lg"></i><span class="text-[9px] font-black uppercase">History</span></button>
+    </nav>
+
+    <script>
+        const BOT_TOKEN = "8057918128:AAF1DLi7FWHA7Bbg2ACNCp5505-7TwRrHvg";
+        const ADMIN_ID = "8108850259";
+
+        let user = { name: "", id: "", balance: 0, history: [], canSpin: false, spinCount: 0 };
+        let selAmt = 0; let activeKey = ""; let selItem = null;
+
+        const ML_LIST = [
+            {q:'Weekly Pass', p:6800, hot:true}, 
+            {q:'14 💎', p:1100}, {q:'42 💎', p:3000}, {q:'86 💎', p:5800}, 
+            {q:'172 💎', p:11500}, {q:'257 💎', p:17000}, {q:'344 💎', p:22500},
+            {q:'706 💎', p:44500}, {q:'2195 💎', p:136000}, {q:'5532 💎', p:345000}
+        ];
+        const PUBG_LIST = [
+            {q:'60 UC', p:4000}, {q:'325 UC', p:17500}, {q:'660 UC', p:33500}, 
+            {q:'1800 UC', p:86000}, {q:'3850 UC', p:165000}, {q:'8100 UC', p:320000}
+        ];
+
+        function toggleMenu() {
+            document.getElementById('profile-menu').classList.toggle('open');
+            document.getElementById('overlay').style.display = document.getElementById('profile-menu').classList.contains('open') ? 'block' : 'none';
+        }
+
+        function spinWheel() {
+            if(!user.canSpin) return;
+            const wheel = document.getElementById('wheel');
+            const spinBtn = document.getElementById('spin-btn');
+            let finalDeg = (user.spinCount < 1000) ? 3630 : (Math.floor(Math.random() * 360) + 3600);
+            wheel.style.transform = `rotate(${finalDeg}deg)`;
+            spinBtn.disabled = true;
+            user.canSpin = false;
+
+            setTimeout(() => {
+                let win = (user.spinCount < 1000) ? 1 : 1000;
+                user.spinCount++;
+                user.balance += win;
+                user.history.unshift({ item:'Spin Bonus', price:win, date:new Date().toLocaleTimeString(), type:'Reward' });
+                updateUI();
+                showAlert("ဂုဏ်ယူပါတယ် " + win + " Ks ရရှိပါသည်");
+                document.getElementById('spin-status').innerText = "ထပ်မံလှည့်ရန် ဝယ်ယူမှုပြုလုပ်ပါ";
+            }, 4000);
+        }
+
+        function showAlert(msg) {
+            const box = document.getElementById('alert-box'); box.style.display = 'block';
+            document.getElementById('alert-text').innerText = msg;
+            setTimeout(() => box.style.display = 'none', 3000);
+        }
+
+        function initAccount() {
+            const n = document.getElementById('reg-name').value;
+            if(!n) return showAlert("နာမည်ထည့်ပါ");
+            user.name = n; user.id = Math.floor(100000 + Math.random() * 899999);
+            updateUI(); showPage('home');
+        }
+
+        function showPage(pId, gKey) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pId).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.replace('text-blue-600', 'text-slate-300'));
+            if(document.getElementById('btn-'+pId)) document.getElementById('btn-'+pId).classList.replace('text-slate-300', 'text-blue-600');
+            if(pId === 'shop') renderShop(gKey);
+            if(pId === 'history') updateHistoryUI();
+        }
+
+        function selectAmt(el, amt) {
+            document.querySelectorAll('.amt-pill').forEach(p => p.classList.remove('border-blue-500','bg-blue-50'));
+            el.classList.add('border-blue-500','bg-blue-50'); selAmt = amt;
+        }
+
+        function requestKey() {
+            if(!selAmt) return showAlert("ပမာဏ ရွေးချယ်ပါ");
+            activeKey = Math.floor(100000 + Math.random() * 900000).toString();
+            fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${ADMIN_ID}&text=${encodeURIComponent('🔑 KEY REQUEST\nUser: '+user.name+'\nAmt: '+selAmt+'\nKey: '+activeKey)}`);
+            document.getElementById('go-admin-btn').classList.remove('hidden');
+            showAlert("Request ပို့ပြီးပါပြီ။ Admin ထံမှ Key တောင်းပါ။");
+        }
+
+        function redeemKey() {
+            if(document.getElementById('topup-key').value !== activeKey || !activeKey) return showAlert("Key မှားနေပါသည်");
+            user.balance += selAmt;
+            user.history.unshift({ item:'Deposit', price:selAmt, date:new Date().toLocaleTimeString(), type:'Refill' });
+            updateUI(); showAlert("ငွေဖြည့်သွင်းမှု အောင်မြင်ပါသည်");
+            activeKey = ""; document.getElementById('topup-key').value = ""; 
+            document.getElementById('go-admin-btn').classList.add('hidden');
+            showPage('home');
+        }
+
+        function renderShop(key) {
+            const items = key === 'mlbb' ? ML_LIST : PUBG_LIST;
+            let inputs = key === 'mlbb' ? `<div class="grid grid-cols-2 gap-4 mb-6"><input type="number" id="gid" placeholder="Player ID" class="w-full bg-slate-50 border p-4 rounded-xl outline-none"><input type="number" id="zid" placeholder="Zone ID" class="w-full bg-slate-50 border p-4 rounded-xl outline-none"></div>` : `<input type="number" id="gid" placeholder="Character ID" class="w-full bg-slate-50 border p-4 rounded-xl mb-6 outline-none">`;
+            
+            document.getElementById('shop-content').innerHTML = `
+                <div class="flex justify-between items-center my-6">
+                    <button onclick="showPage('home')" class="text-slate-400 font-black text-xs">BACK</button>
+                    <span class="text-xs font-black uppercase text-blue-600 italic tracking-widest">${key} STORE</span>
+                </div>
+                ${inputs}
+                <div class="grid grid-cols-2 gap-4 mb-10">${items.map(i => `<div onclick="pick(this, '${i.q}', ${i.p})" class="grid-card p-5 text-center shadow-sm border-slate-50 ${i.hot?'hot':''}"><p class="text-sm font-black text-slate-800 mb-1">${i.q}</p><p class="text-xs font-black text-blue-600">${i.p.toLocaleString()} Ks</p></div>`).join('')}</div>
+                <div id="c-box" class="hidden fixed bottom-28 left-0 right-0 px-8 z-50"><button onclick="confirmOrder()" class="w-full bg-blue-600 text-white py-5 rounded-2xl font-black uppercase shadow-2xl">Confirm Order</button></div>`;
+        }
+
+        function pick(el, q, p) {
+            document.querySelectorAll('.grid-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected'); selItem = { q, p };
+            document.getElementById('c-box').classList.remove('hidden');
+        }
+
+        function confirmOrder() {
+            const pid = document.getElementById('gid').value;
+            if(!pid) return showAlert("ID ရိုက်ထည့်ပါ");
+            if(user.balance < selItem.p) return showAlert("လက်ကျန်ငွေ မလုံလောက်ပါ");
+            
+            user.balance -= selItem.p;
+            user.canSpin = true;
+            user.history.unshift({ item:selItem.q, price:selItem.p, date:new Date().toLocaleTimeString(), type:'Order' });
+            fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${ADMIN_ID}&text=${encodeURIComponent('🛒 NEW ORDER\nItem: '+selItem.q+'\nID: '+pid+'\nUser: '+user.name)}`);
+            updateUI(); showAlert("ဝယ်ယူမှုအောင်မြင်ပါသည်။ Spin လှည့်နိုင်ပါပြီ!");
+            showPage('home');
+        }
+
+        function updateHistoryUI() {
+            const list = document.getElementById('history-list');
+            if(user.history.length === 0) return list.innerHTML = `<p class="text-center py-24 text-slate-300 font-black text-xs uppercase italic tracking-widest">No History</p>`;
+            list.innerHTML = user.history.map(h => `<div class="bg-white p-5 rounded-[25px] border border-slate-50 flex justify-between items-center shadow-sm"><div><p class="font-black text-xs text-slate-800">${h.item}</p><p class="text-[9px] text-slate-400 font-bold mt-1 uppercase italic">${h.date}</p></div><div class="text-right font-black text-xs ${h.type==='Order'?'text-blue-600':'text-green-600'}">${h.type==='Order'?'-':'+'}${h.price.toLocaleString()} Ks</div></div>`).join('');
+        }
+
+        function updateUI() {
+            const b = user.balance.toLocaleString();
+            document.getElementById('nav-bal').innerText = b;
+            document.getElementById('u-bal').innerText = b;
+            document.getElementById('menu-u-bal').innerText = b;
+            document.getElementById('u-name').innerText = user.name || "Elite Member";
+            document.getElementById('menu-u-name').innerText = user.name || "Elite Member";
+            document.getElementById('u-id').innerText = "ID: " + (user.id || "--------");
+            document.getElementById('menu-u-id').innerText = "ID: " + (user.id || "000000");
+            
+            const spinBtn = document.getElementById('spin-btn');
+            const spinStat = document.getElementById('spin-status');
+            if(user.canSpin) {
+                spinBtn.disabled = false;
+                spinBtn.classList.replace('bg-slate-200', 'bg-blue-600');
+                spinStat.innerText = "ကံစမ်းခွင့်ရရှိပါပြီ!";
+                spinStat.classList.replace('text-red-400', 'text-green-500');
+            } else {
+                spinBtn.disabled = true;
+                spinBtn.classList.replace('bg-blue-600', 'bg-slate-200');
+            }
+        }
+    </script>
+</body>
+</html>
